@@ -22,6 +22,7 @@ if (!isset($_SESSION['usuario_id'])) {
 .menu-title {
     color: #003366;
     text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    margin-left: 70px;
 }
 
 .menu {
@@ -46,8 +47,7 @@ if (!isset($_SESSION['usuario_id'])) {
 </style>
 
 <div class="menu-container">
-    <h1 class="menu-title">Sistema de Controle de Estoque Menu</h1>
-    <hr>
+    <h1 class="menu-title">Menu</h1>
     <div class="menu">
         <a href="/estoque_php/index.php">Início</a>
         <a href="/estoque_php/usuarios/index.php">Usuários</a>
