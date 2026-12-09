@@ -1,4 +1,5 @@
 <?php
+
 // Inicia a sessão no topo do arquivo principal
 session_start();
 
@@ -51,64 +52,140 @@ $sql = "SELECT COUNT(*) AS total_fornecedores FROM fornecedores";
 $res = pg_query($con, $sql);
 $total_fornecedores = pg_fetch_assoc($res)['total_fornecedores'] ?? 0;
 ?>
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="utf-8">
-    <title>Sistema de Controle de Estoque</title>
-    <style>
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            background-color: #aea7a7;
-            margin: 20px;
-            width: 80%;
-            margin-left: 10%;
-        }
+<title>Sistema de Controle de Estoque</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        .cards {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            margin-top: 20px;
-        }
+body {
+    font-family: Arial, Helvetica, sans-serif;
+}
 
-        .card {
-            background: #999;
-            width: 220px;
-            padding: 20px;
-            border: solid thin #fff;
-            border-radius: 15px;
-            box-shadow: 0 0 10px rgba(0,0,0,.2);
-            text-align: center;
-        }
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 20px;
+}
 
-        .card h3 {
-            margin-top: 0;
-            color: #003366;
-            font-size: 20px;
-        }
+.card {
+    background: #999;
+    width: 245px;
+    padding: 30px;
+    border: solid thin #fff;
+    border-radius: 15px;
+    box-shadow: 0 0 10px rgba(0,0,0,.2);
+    text-align: center;
+}
 
-        .card p {
-            font-size: 24px;
-            font-weight: bold;
-            color: #C0262C;
-            margin-bottom: 0;
-        }
-        
-        .welcome-msg {
-            color: #003366;
-        }
-    </style>
+.card h3 {
+    margin-top: 0;
+    color: #003366;
+    font-size: 20px;
+}
+
+.card p {
+    font-size: 24px;
+    font-weight: bold;
+    color: #C0262C;
+    margin-bottom: 0;
+}
+
+.welcome-msg {
+    color: #003366;
+}
+
+/* header */
+header {
+  background-color: #ccc;
+  padding: 20px;
+  text-align: center;
+  color: white;
+}
+
+header h1 {
+  font-size: 2.5rem;
+}
+
+/* Container for flexboxes */
+section {
+  display: flex;
+}
+
+/* navigation menu */
+nav {
+  flex: 1;
+  background-color: #ccc;
+  padding: 15px;
+  width: 150px;
+  border-radius: 10px;
+
+}
+
+/* Style list inside nav menu */
+nav ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+/* Style the content */
+article {
+  flex: 4;
+  background-color: #f1f1f1;
+  padding: 15px;
+}
+
+article h2 {
+  font-size: 2rem;
+}
+
+/* Style the footer */
+footer {
+  background-color: #888;
+  padding: 10px;
+  text-align: center;
+  color: white;
+  border-radius: 5px 5px 0 0;
+}
+
+/* Responsive layout - makes the menu and the content sit on top of each other instead of next to each other */
+@media (max-width: 768px) {
+  section {
+    flex-direction: column;
+  }
+  nav {  
+  width: 100%;
+}
+.cards {
+    width: 100%;
+}
+.card {
+    width: 200px;
+}
+}
+</style>
 </head>
 <body>
 
+<!--header><h1 class="menu-title">Sistema Controle de Estoque</h1></header-->
+
+<section>
+  <nav>
     <?php 
     // O menu injetará o H1 estruturado e os links aqui
     require_once 'menu.php'; 
     ?>
-
-    <h2 class="welcome-msg">Painel</h2>
-    
+  </nav>
+  
+  <article>
+    <h2 class="welcome-msg">Painel Sistema Controle de Estoque</h2>
     <div class="cards">
         <div class="card">
             <h3>Total de Produtos</h3>
@@ -151,9 +228,10 @@ $total_fornecedores = pg_fetch_assoc($res)['total_fornecedores'] ?? 0;
         </div>
     </div>
 
-    <br>
+  </article>
+</section>
 
-    <hr>
+<footer><p>© 2026 JBL Sistemas</p></footer>
 
 </body>
 </html>
