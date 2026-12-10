@@ -49,12 +49,10 @@ if (!isset($_SESSION['usuario_id'])) {
 <div class="menu-container">
     <h1 class="menu-title">Menu</h1>
     <div class="menu">
-        <a href="/estoque_php/index.php">Início</a>
-        <a href="/estoque_php/usuarios/index.php">Usuários</a>
+        <a href="/estoque_php/produtos/index.php">Produtos</a>
         <a href="/estoque_php/clientes/index.php">Clientes</a>
         <a href="/estoque_php/fornecedores/index.php">Fornecedores</a>
         <a href="/estoque_php/categorias/index.php">Categorias</a>
-        <a href="/estoque_php/produtos/index.php">Produtos</a>
         <a href="/estoque_php/compras/index.php">Compras</a>
         <a href="/estoque_php/vendas/index.php">Vendas</a>
         <a href="/estoque_php/movimentacoes/index.php">Movimentações</a>
@@ -63,6 +61,9 @@ if (!isset($_SESSION['usuario_id'])) {
         <a href="/estoque_php/relatorios/estoque.php">Rel. Estoque</a>
         <a href="/estoque_php/relatorios/compras.php">Rel. Compras</a>
         <a href="/estoque_php/relatorios/vendas.php">Rel. Vendas</a>
+        <?php if ($_SESSION['perfil'] === 'ADMIN'): ?>
+            <a href="/estoque_php/usuarios/index.php">Usuários</a>
+        <?php endif; ?>
         <a href="/estoque_php/logout.php">Sair</a>
     </div>
 
