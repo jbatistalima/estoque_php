@@ -166,3 +166,28 @@ CONSTRAINT fk_vi_produto
 FOREIGN KEY(produto_id)
 REFERENCES produtos(id)
 );
+
+-- ==========================
+-- VENDAS_ITENS
+-- ==========================
+CREATE TABLE lotes (
+    id SERIAL PRIMARY KEY, 
+    compra_item_id INTEGER NOT NULL,
+    produto_id INTEGER NOT NULL, 
+    numero_lote VARCHAR(50) NOT NULL,
+    data_fabricacao DATE,
+    data_validade DATE NOT NULL, 
+    quantidade_entrada NUMERIC(12,2) NOT NULL,
+    quantidade_atual NUMERIC(12,2) NOT NULL, 
+    data_cadastro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ 
+    CONSTRAINT fk_lote_compra_item
+        FOREIGN KEY (compra_item_id)
+        REFERENCES compras_itens(id)
+        ON DELETE CASCADE,
+ 
+    CONSTRAINT fk_lote_produto
+        FOREIGN KEY (produto_id)
+        REFERENCES produtos(id)
+);
+
