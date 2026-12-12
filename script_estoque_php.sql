@@ -191,3 +191,21 @@ CREATE TABLE lotes (
         REFERENCES produtos(id)
 );
 
+-- ==========================
+-- movimentacoes_lotes
+-- ==========================
+CREATE TABLE movimentacoes_lotes (
+    id SERIAL PRIMARY KEY,
+ 
+    venda_id INTEGER NOT NULL,
+    lote_id INTEGER NOT NULL,
+ 
+    quantidade NUMERIC(12,2) NOT NULL,
+ 
+    FOREIGN KEY (venda_id)
+        REFERENCES vendas(id),
+ 
+    FOREIGN KEY (lote_id)
+        REFERENCES lotes(id)
+);
+
