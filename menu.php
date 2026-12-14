@@ -61,6 +61,7 @@ if (!isset($_SESSION['usuario_id'])) {
         <a href="/estoque_php/relatorios/estoque.php">Rel. Estoque</a>
         <a href="/estoque_php/relatorios/compras.php">Rel. Compras</a>
         <a href="/estoque_php/relatorios/vendas.php">Rel. Vendas</a>
+        <a href="/estoque_php/relatorios/validade.php">Rel. Validades</a>
         <?php if ($_SESSION['perfil'] === 'ADMIN'): ?>
             <a href="/estoque_php/usuarios/index.php">Usuários</a>
         <?php endif; ?>
