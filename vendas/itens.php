@@ -10,10 +10,20 @@ exit;
 $cliente_id = $_POST['cliente_id'];
 
 $sql = "
-SELECT *
-FROM produtos
-WHERE ativo = true
-ORDER BY descricao
+SELECT 
+    l.id AS lote_id,
+    l.numero_lote,
+    l.data_validade,
+    l.quantidade_atual,
+    p.id AS produto_id,
+    p.descricao,
+    p.preco_venda
+FROM lotes l
+INNER JOIN produtos p ON l.produto_id = p.id
+WHERE p.ativo = true
+  AND l.data_validade >= CURRENT_DATE
+  AND l.quantidade_atual > 0
+ORDER BY p.descricao ASC, l.data_validade ASC
 ";
 
 $res = pg_query($con, $sql);
@@ -52,9 +62,8 @@ margin-top: 3%;
 }
 
 .btn {
-background-color: #C0262C;
+background-color: #0066cc;
 text-decoration: none;
-background: linear-gradient(to bottom,  #921c1c 20%, #c0262c 30%, #c0262c 70%, #6b1516 90%);
 border: none;
 border-radius: 30px;
 font-size: 1em;
@@ -78,25 +87,23 @@ cursor: pointer;
 
 <?php for($i=0;$i<1;$i++){ ?>
 
-<select name="produto_id[]"><option value="">Selecione o produto</option>
-
-<?php
-pg_result_seek($res,0);
-
-while($produto = pg_fetch_assoc($res)){
-?>
-
-<option value="<?= $produto['id'] ?>">
-<?= $produto['descricao'] ?>
-</option>
-
-<?php } ?>
-
+<select name="lote_id[]" required>
+    <option value="">Selecione o produto / lote</option>
+    <?php
+    pg_result_seek($res, 0);
+    while($item = pg_fetch_assoc($res)){
+        $validade = date('d/m/Y', strtotime($item['data_validade']));
+        $saldo = number_format($item['quantidade_atual'], 2, ',', '.');
+    ?>
+        <option value="<?= $item['lote_id'] ?>">
+            <?= $item['descricao'] ?> | Lote: <?= $item['numero_lote'] ?> (Val: <?= $validade ?> - Disp: <?= $saldo ?>)
+        </option>
+    <?php } ?>
 </select>
 
-<input type="number" min="0" placeholder="Quantidade" name="quantidade[]">
+<input type="number" name="quantidade[]" min="0.01" max="9999999999.99" step="0.01" placeholder="Quantidade" required>
 
-<input type="number" min="0" placeholder="Valor unitário" name="valor_unitario[]"><br><br>
+<input type="number" name="valor_unitario[]" min="0" max="9999999999.99" step="0.01" placeholder="Valor unitário" required><br><br>
 
 <?php } ?>
 
