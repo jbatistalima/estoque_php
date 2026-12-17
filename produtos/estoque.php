@@ -83,11 +83,19 @@ tr:nth-child(even){
     background:#f2f2f2;
 }
 
-.baixo{
-    color:red;
+.normal {
+    color: green;
+}
+
+.abaixo{
+    color: gold;
     font-weight:bold;
 }
 
+.zerado {
+    color: red;
+}    
+    
 .btn{
     display:inline-block;
     margin-top:20px;
