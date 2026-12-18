@@ -136,6 +136,7 @@ cliente_id INTEGER,
 usuario_id INTEGER,
 data_venda TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 valor_total NUMERIC(12,2),
+status VARCHAR(20) DEFAULT 'CONCLUIDA',	
 
 CONSTRAINT fk_venda_cliente
 FOREIGN KEY(cliente_id)
