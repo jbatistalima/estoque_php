@@ -97,6 +97,7 @@ fornecedor_id INTEGER NOT NULL,
 usuario_id INTEGER,
 data_compra TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 valor_total NUMERIC(12,2),
+status VARCHAR(20) DEFAULT 'CONCLUIDA',	
 
 CONSTRAINT fk_comp_fornecedor
 	FOREIGN KEY(fornecedor_id)
