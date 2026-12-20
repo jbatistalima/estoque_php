@@ -48,9 +48,8 @@ width: 80%;
 
 
 .btn {
-background-color: #C0262C;
+background-color: #0066cc;
 text-decoration: none;
-background: linear-gradient(to bottom,  #6b1516 0%,#c0262c 30%,#c0262c 70%,#6b1516 100%);
 border: none;
 border-radius: 30px;
 font-size: 1em;
