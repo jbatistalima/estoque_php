@@ -1,202 +1,232 @@
+<?php include '../auth.php'; ?>
 <?php
-
 include("../conexao.php");
 
-$id = $_GET['id'];
-
-$sql = "SELECT * FROM produtos
-WHERE id = $1";
-
-$res = pg_query_params(
-$con,
-$sql,
-array($id)
-);
-
-if (!$res || pg_num_rows($res) == 0) {
-die("Produto não encontrado.");
+$id = $_GET['id'] ?? null;
+if (!$id) {
+    header("Location: index.php");
+    exit;
 }
 
-$linha = pg_fetch_assoc($res);
+$resProd = pg_query_params($con, "SELECT * FROM produtos WHERE id = $1", [$id]);
+$prod = pg_fetch_assoc($resProd);
 
-$sqlCat = "SELECT id, descricao
-FROM categorias
-ORDER BY descricao";
+if (!$prod) {
+    die("Produto não encontrado.");
+}
 
-$resCat = pg_query($con, $sqlCat);
+$resCat = pg_query($con, "SELECT id, descricao FROM categorias ORDER BY descricao");
+$resFor = pg_query($con, "SELECT id, razao_social FROM fornecedores ORDER BY razao_social");
 
-$sqlFor = "SELECT id, razao_social
-FROM fornecedores
-ORDER BY razao_social";
-
-$resFor = pg_query($con, $sqlFor);
-
+// Consulta os lotes ativos deste produto (ordenados pela validade mais próxima)
+$sqlLotes = "SELECT numero_lote, data_validade, quantidade_entrada, quantidade_atual 
+             FROM lotes 
+             WHERE produto_id = $1 AND quantidade_atual > 0 
+             ORDER BY data_validade ASC";
+$resLotes = pg_query_params($con, $sqlLotes, [$id]);
 ?>
 
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Alterar Produto</title>
+<title>Editar Produto</title>
 <style>
-body{
-font-family: Arial, Helvetica, sans-serif;
-width: 50%;
-margin-left: 25%;
-background-color: #aea7a7;
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    width: 60%;
+    max-width: 800px;
+    margin: 20px auto;
+    background-color: #aea7a7;
 }
 
-h2 {
-color: #003366;
-text-shadow: 2px 2px 5px #000;
+h2, h3 {
+    color: #003366;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.4);
 }
 
-input[type="text"], input[type="email"], input[type="number"], input[type="date"], select {
-background-color: transparent;
-border: none;
-border-bottom: #000 solid 1px;
-font-size: 1.2em;
-color: #3e3a3a;
-width: 80%;
+label {
+    display: block;
+    font-size: 0.9em;
+    color: #222;
+    font-weight: bold;
+    margin-top: 10px;
 }
 
+input[type="text"], input[type="number"], select {
+    background-color: transparent;
+    border: none;
+    border-bottom: #000 solid 1px;
+    font-size: 1.2em;
+    color: #3e3a3a;
+    width: 100%;
+    padding: 4px 0;
+}
+
+input[readonly] {
+    color: #555;
+    border-bottom: 1px dashed #555;
+    cursor: not-allowed;
+}
 
 .btn {
-background-color: #C0262C;
-text-decoration: none;
-background: linear-gradient(to bottom,  #6b1516 0%,#c0262c 30%,#c0262c 70%,#6b1516 100%);
-border: none;
-border-radius: 30px;
-font-size: 1em;
-color: #fff;
-padding: 10px 30px;
-margin: 10px 0;
-text-shadow: 2px 2px 5px #000;
-cursor: pointer;
+    background-color: #0066cc;
+    text-decoration: none;
+    border: none;
+    border-radius: 30px;
+    font-size: 1em;
+    color: #fff;
+    padding: 10px 30px;
+    margin: 20px 5px 20px 0;
+    text-shadow: 2px 2px 5px #000;
+    cursor: pointer;
+    display: inline-block;
+}
+
+/* Tabela de lotes */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    margin-top: 10px;
+}
+
+th {
+    background: #003366;
+    color: #fff;
+    padding: 8px;
+    text-align: left;
+}
+
+td {
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+}
+
+.centro {
+    text-align: center;
+}
+
+.vencido {
+    background-color: #ffe6e6;
+    color: #a94442;
+    font-weight: bold;
+}
+
+.proximo-vencer {
+    background-color: #fff8e6;
+    color: #8a6d3b;
+    font-weight: bold;
 }
 </style>
 </head>
 <body>
 
-<h2>Alterar Produto</h2>
+<h2>Editar Produto #<?= $prod['id'] ?></h2>
 
 <form action="atualizar.php" method="post">
+    <input type="hidden" name="id" value="<?= $prod['id'] ?>">
 
-<input type="hidden"
-name="id"
-value="<?php echo $linha['id']; ?>"><br>
-    
-<label>Código:</label><br>
-<input type="text"
-name="codigo"
-value="<?php echo $linha['codigo']; ?>"
-required>
+    <label>Código:</label>
+    <input type="text" name="codigo" value="<?= htmlspecialchars($prod['codigo']) ?>" required>
 
-<br><br>
+    <label>Descrição:</label>
+    <input type="text" name="descricao" value="<?= htmlspecialchars($prod['descricao']) ?>" required>
 
-<label>Descrição:</label><br>
+    <label>Categoria:</label>
+    <select name="categoria_id" required>
+        <option value="">Selecione a categoria</option>
+        <?php while ($cat = pg_fetch_assoc($resCat)) { ?>
+            <option value="<?= $cat['id'] ?>" <?= ($cat['id'] == $prod['categoria_id']) ? 'selected' : '' ?>>
+                <?= htmlspecialchars($cat['descricao']) ?>
+            </option>
+        <?php } ?>
+    </select>
 
-<input type="text"
-name="descricao"
-value="<?php echo $linha['descricao']; ?>"
-required>
+    <label>Fornecedor:</label>
+    <select name="fornecedor_id" required>
+        <option value="">Selecione o fornecedor</option>
+        <?php while ($for = pg_fetch_assoc($resFor)) { ?>
+            <option value="<?= $for['id'] ?>" <?= ($for['id'] == $prod['fornecedor_id']) ? 'selected' : '' ?>>
+                <?= htmlspecialchars($for['razao_social']) ?>
+            </option>
+        <?php } ?>
+    </select>
 
-<br><br>
+    <label>Localização:</label>
+    <input type="text" name="unidade" value="<?= htmlspecialchars($prod['unidade']) ?>" required>
 
-<label>Categoria:</label><br>
+    <label>Estoque Atual (Somente leitura — alterado via Compras/Vendas):</label>
+    <input type="number" step="0.01" value="<?= $prod['estoque_atual'] ?>" readonly>
 
-<select name="categoria_id" required>
+    <label>Estoque Mínimo:</label>
+    <input type="number" step="0.01" name="estoque_minimo" value="<?= $prod['estoque_minimo'] ?>">
 
-<option value="">Selecione...</option>
+    <label>Preço de Custo:</label>
+    <input type="number" step="0.01" name="preco_custo" value="<?= $prod['preco_custo'] ?>" required>
 
-<?php
-while ($cat = pg_fetch_assoc($resCat)) {
-?>
-<option
-value="<?php echo $cat['id']; ?>"
-<?php
-if ($cat['id'] == $linha['categoria_id']) {
-echo "selected";
-}
-?>
->
-<?php echo $cat['descricao']; ?>
-</option>
-<?php
-}
-?>
+    <label>Preço de Venda:</label>
+    <input type="number" step="0.01" name="preco_venda" value="<?= $prod['preco_venda'] ?>" required>
 
-</select>
+    <br><br>
+    <label style="display: inline-block; cursor: pointer;">
+        <input type="checkbox" name="ativo" value="true" <?= ($prod['ativo'] === 't' || $prod['ativo'] === true) ? 'checked' : '' ?>> Ativo
+    </label>
 
-<br><br>
+    <p>
+        <input class="btn" type="submit" value="Atualizar">
+        <a class="btn" href="index.php">Voltar</a>
+    </p>
+</form>
 
-<label>Fornecedor:</label><br>
+<hr>
 
-<select name="fornecedor_id" required>
+<h3>Lotes Ativos em Estoque (Ordem de Saída / Validade)</h3>
 
-<option value="">Selecione...</option>
+<?php if ($resLotes && pg_num_rows($resLotes) > 0) { ?>
+    <table>
+        <thead>
+            <tr>
+                <th>Número do Lote</th>
+                <th class="centro">Validade</th>
+                <th class="centro">Qtd. Entrada</th>
+                <th class="centro">Saldo Atual</th>
+                <th class="centro">Situação</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php 
+            $hoje = strtotime(date('Y-m-d'));
+            $limite_alerta = strtotime('+30 days', $hoje);
 
-<?php
-while ($for = pg_fetch_assoc($resFor)) {
-?>
-<option
-value="<?php echo $for['id']; ?>"
-<?php
-if ($for['id'] == $linha['fornecedor_id']) {
-echo "selected";
-}
-?>
->
-<?php echo $for['razao_social']; ?>
-</option>
-<?php
-}
-?>
+            while ($lote = pg_fetch_assoc($resLotes)) { 
+                $validade_ts = strtotime($lote['data_validade']);
+                $classe = '';
+                $situacao = 'Normal';
 
-</select>
+                if ($validade_ts < $hoje) {
+                    $classe = 'vencido';
+                    $situacao = 'VENCIDO';
+                } elseif ($validade_ts <= $limite_alerta) {
+                    $classe = 'proximo-vencer';
+                    $situacao = 'Vence em breve';
+                }
+            ?>
+            <tr class="<?= $classe ?>">
+                <td><?= htmlspecialchars($lote['numero_lote']) ?></td>
+                <td class="centro"><?= date('d/m/Y', $validade_ts) ?></td>
+                <td class="centro"><?= number_format($lote['quantidade_entrada'], 2, ',', '.') ?></td>
+                <td class="centro"><strong><?= number_format($lote['quantidade_atual'], 2, ',', '.') ?></strong></td>
+                <td class="centro"><?= $situacao ?></td>
+            </tr>
+            <?php } ?>
+        </tbody>
+    </table>
+<?php } else { ?>
+    <p style="background: rgba(255,255,255,0.5); padding: 10px;">
+        Nenhum lote com saldo disponível para este produto.
+    </p>
+<?php } ?>
 
-<br><br>
-
-<label>Unidade:</label><br>
-
-<input type="text"
-name="unidade"
-value="<?php echo $linha['unidade']; ?>"
-required>
-
-<br><br>
-
-<label>Estoque Atual:</label><br>
-
-<input type="number"
-name="estoque_atual"
-value="<?php echo $linha['estoque_atual']; ?>"
-required>
-
-<br><br>
-
-<label>Estoque Mínimo:</label><br>
-
-<input type="number"
-name="estoque_minimo"
-value="<?php echo $linha['estoque_minimo']; ?>"
-required>
-
-<br><br>
-
-<label>Preço de Custo:</label><br>
-<input type="number" name="preco_custo" value="<?php echo $linha['preco_custo']; ?>" required>
-<br><br>
-
-<label>Preço de Venda:</label><br>
-<input type="number"  name="preco_venda" value="<?php echo $linha['preco_venda']; ?>" required>
-<br><br>
-
-<label><input type="checkbox" name="ativo" value="true" <?php echo $linha['ativo'] ? 'checked' : ''; ?>>Ativo</label>
-
-<br>
-
-<p>
-<input class="btn" type="submit" value="Alterar">
-<a class="btn" href="index.php">Voltar</a>
-</p>
+</body>
+</html>
